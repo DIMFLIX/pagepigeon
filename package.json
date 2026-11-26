@@ -1,0 +1,42 @@
+{
+  "name": "book-search-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "postinstall": "patch-package"
+  },
+  "dependencies": {
+    "@mozilla/readability": "0.6.0",
+    "adm-zip": "0.6.1",
+    "better-sqlite3": "^12.0.0",
+    "flibusta": "^0.5.1",
+    "grammy": "^1.30.0",
+    "linkedom": "0.18.15",
+    "nodemailer": "10.6.1",
+    "parse5": "8.1.1",
+    "zod": "4.6.7"
+  },
+  "overrides": {
+    "axios": "1.21.1",
+    "follow-redirects": "1.16.3",
+    "fast-xml-parser": "5.12.1"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "0.5.8",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^20.14.0",
+    "@types/nodemailer": "8.0.2",
+    "patch-package": "^8.0.1",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "esbuild@0.21.5": true
+  }
+}

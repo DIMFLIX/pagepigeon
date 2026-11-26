@@ -1,0 +1,76 @@
+services:
+  book-delivery-bot:
+    image: book-delivery-bot:local
+    build: .
+    container_name: book-delivery-bot
+    restart: unless-stopped
+    init: true
+    env_file: ${ENV_FILE:-.env}
+    environment:
+      BOT_TOKEN_FILE: /run/secrets/telegram_token
+      SMTP_PASS_FILE: /run/secrets/smtp_password
+      LLM_API_KEY_FILE: /run/secrets/llm_api_key
+    volumes:
+      - ./data:/data
+      - ./logs:/logs
+      - ./runtime/conversion:/conversion-jobs
+      - ./secrets/telegram_token:/run/secrets/telegram_token:ro
+      - ./secrets/smtp_password:/run/secrets/smtp_password:ro
+      - ./secrets/llm_api_key:/run/secrets/llm_api_key:ro
+    tmpfs:
+      - /tmp/book-search-downloads:size=96M,mode=0700,uid=1000,gid=1000
+      - /tmp/book-search-habr:size=32M,mode=0700,uid=1000,gid=1000
+      - /tmp/book-search-web:size=32M,mode=0700,uid=1000,gid=1000
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
+    stop_grace_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  book-converter:
+    image: book-delivery-converter:9.19.0
+    build:
+      context: ./converter
+    container_name: book-delivery-converter
+    restart: unless-stopped
+    init: true
+    environment:
+      CONVERTER_JOBS_DIR: /jobs
+      CONVERTER_TIMEOUT_SECONDS: ${CONVERTER_TIMEOUT_SECONDS:-120}
+      CONVERTER_MAX_SOURCE_BYTES: ${MAX_SOURCE_BYTES:-33554432}
+      CONVERTER_MAX_OUTPUT_BYTES: ${MAX_ATTACHMENT_BYTES:-17825792}
+    volumes:
+      - ./runtime/conversion:/jobs
+    tmpfs:
+      - /work:size=256M,mode=0700,uid=1000,gid=1000
+    network_mode: none
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: 1.0
+    stop_grace_period: 10s
+    healthcheck:
+      test: ["CMD", "python3", "-c", "from pathlib import Path; assert Path('/jobs').is_dir(); assert Path('/opt/calibre/ebook-convert').is_file()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
