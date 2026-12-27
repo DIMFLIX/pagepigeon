@@ -7,7 +7,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl python3 xz-utils poppler-utils libegl1 libglx0 libopengl0 libxcb-cursor0 libxkbcommon0 \
     && rm -rf /var/lib/apt/lists/* \
     && curl --fail --location --proto '=https' --tlsv1.2 \
-      "https://github.com/kovidgoyal/calibre/releases/download/v${CALIBRE_VERSION}/calibre-${CALIBRE_VERSION}-x86_64.txz" \
+            "https://download.calibre-ebook.com/${CALIBRE_VERSION}/calibre-${CALIBRE_VERSION}-x86_64.txz" \
       --output /tmp/calibre.txz \
     && printf '%s  %s\n' "$CALIBRE_SHA256" /tmp/calibre.txz | sha256sum --check --strict \
     && mkdir -p /opt/calibre \
